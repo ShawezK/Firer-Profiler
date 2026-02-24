@@ -1,0 +1,16 @@
+# Core computer-vision stack
+opencv-python>=4.5.5
+numpy>=1.21.0
+
+# Deep-learning framework
+tensorflow>=2.8.0
+
+# Image utilities
+imutils>=0.5.4
+
+# GUI (optional – required only for the legacy psg_bhc_gui.py interface)
+PySimpleGUI>=4.60.0
+
+# Scientific / image processing
+scikit-image>=0.19.0
+matplotlib>=3.4.0
