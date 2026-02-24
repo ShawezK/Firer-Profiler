@@ -144,7 +144,7 @@ def remove_bkgr(image,BLUR,CANNY_THRESH_1,CANNY_THRESH_2,MASK_DILATE_ITER,MASK_E
 
     return masked
 
-def hit_detector(frames):
+def hit_detector(frames, model_path='model/bhc_res50.model'):
     stream = frames
     frame_count = len(stream)
     frame_i = stream[0]
@@ -152,49 +152,47 @@ def hit_detector(frames):
     grayA = cv2.cvtColor(frame_i, cv2.COLOR_BGR2GRAY)
     grayB = cv2.cvtColor(frame_f, cv2.COLOR_BGR2GRAY)
     diff = cv2.subtract(grayA, grayB)
-    
-    thresh = cv2.threshold(diff, 0, 255,cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)[1]
-    kernel = np.ones((2,2),np.uint8)
+
+    thresh = cv2.threshold(diff, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)[1]
+    kernel = np.ones((2, 2), np.uint8)
     opening = cv2.morphologyEx(thresh, cv2.MORPH_OPEN, kernel)
-    cv2.imshow("Opening",opening)
+    cv2.imshow("Opening", opening)
     cv2.waitKey(0)
-    cnts, hier = cv2.findContours(opening.copy(), cv2.RETR_EXTERNAL,	cv2.CHAIN_APPROX_SIMPLE)
-    contours, hierarchy = cv2.findContours(opening.copy(), cv2.RETR_LIST , cv2.CHAIN_APPROX_SIMPLE )
-    print (len(cnts))
-    print (len(contours))
-    
-    i = 1
-    j=1
+    cnts, _ = cv2.findContours(opening.copy(), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    contours, _ = cv2.findContours(opening.copy(), cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+    print(len(cnts))
+    print(len(contours))
+
     size = 10
-    sps_nn_model = tf.keras.models.load_model('i:/BHC_proj_final/bhc_final/model/bhc_res50.model')
+    sps_nn_model = tf.keras.models.load_model(model_path)
     suspects = []
     suspect_loc = []
 
     for contour in contours:
-        if 15 <= cv2.arcLength(contour, True) <= 30 :
-            (x,y),rad = cv2.minEnclosingCircle(contour)
-            center = (int(x),int(y))
-            suspect= frame_f[center[1] - size :center[1]+size,center[0]-size:center[0]+size]
-            suspect = cv2.resize(suspect, (32,32))       
+        if 15 <= cv2.arcLength(contour, True) <= 30:
+            (x, y), rad = cv2.minEnclosingCircle(contour)
+            center = (int(x), int(y))
+            suspect = frame_f[center[1] - size:center[1] + size, center[0] - size:center[0] + size]
+            suspect = cv2.resize(suspect, (32, 32))
             suspect = img_to_array(suspect)
-            suspect= preprocess_input(suspect)
+            suspect = preprocess_input(suspect)
             suspects.append(suspect)
-            suspect_loc.append((x,y,int(rad)))
+            suspect_loc.append((x, y, int(rad)))
 
     suspects = np.array(suspects, dtype="float32")
     result = sps_nn_model.predict(suspects)
     q = 0
     Bullet_Count = 0
-    thresh = float(0.8)
+    conf_thresh = float(0.8)
     for r in result:
-        if r[0] > thresh:
-            Bullet_Count +=1
-            center = (int(suspect_loc[q][0]),int(suspect_loc[q][1]))
+        if r[0] > conf_thresh:
+            Bullet_Count += 1
+            center = (int(suspect_loc[q][0]), int(suspect_loc[q][1]))
             radius = suspect_loc[q][2]
-            cv2.circle(frame_f ,center,radius,(0,0,255),2)
+            cv2.circle(frame_f, center, radius, (0, 0, 255), 2)
             position = (center[0] - 20, center[1] + 10)
             text_color = (0, 0, 255)
             cv2.putText(frame_f, str(Bullet_Count), position, cv2.FONT_HERSHEY_SIMPLEX, 0.5, text_color, 1)
-        q+=1
-    cv2.imshow(frame_f)
-    return(frame_f,Bullet_Count)
+        q += 1
+    cv2.imshow("Result", frame_f)
+    return (frame_f, Bullet_Count)

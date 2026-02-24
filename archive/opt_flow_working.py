@@ -44,5 +44,3 @@ while True:
 
 video.release()
 cv2.destroyAllWindows()
-
-cv2.bitwiseA
