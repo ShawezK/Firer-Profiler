@@ -1,11 +1,5 @@
-import PySimpleGUI as sg                                        # Python GUI designing library    
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+import PySimpleGUI as sg                                        # Python GUI designing library
 import numpy as np
-import matplotlib.pyplot as plt
-import math
-import queue
-import threading
-import time
 import cv2
 import bhcutils
 
@@ -36,12 +30,18 @@ def gui():
                      [sg.Button('Continue'), sg.Button('Exit')]]              
     window1 = sg.Window('Bullet Hit Counting System', layout1, finalize =True ,default_element_size=(20, 1),  grab_anywhere=True, resizable=False)
 
-    banner = cv2.imread('i:/BHC_proj_final/bhc_final/bhc_ui/BHC_Banner2.png')
-    banner = cv2.resize(banner,(1300,50), interpolation = cv2.INTER_AREA)
+    banner_path = 'assets/BHC_Banner.png'
+    banner = cv2.imread(banner_path)
+    if banner is None:
+        banner = np.zeros((50, 1300, 3), dtype=np.uint8)
+    banner = cv2.resize(banner, (1300, 50), interpolation=cv2.INTER_AREA)
     banner_bytes = cv2.imencode('.png', banner)[1].tobytes()
 
-    img = cv2.imread('i:/BHC_proj_final/bhc_final/inputs/persp_1.jpg')
-    img = cv2.resize(img,(300,610), interpolation = cv2.INTER_AREA)
+    placeholder_path = 'assets/placeholder.jpg'
+    img = cv2.imread(placeholder_path)
+    if img is None:
+        img = np.zeros((610, 300, 3), dtype=np.uint8)
+    img = cv2.resize(img, (300, 610), interpolation=cv2.INTER_AREA)
     cam_1_bytes = cv2.imencode('.png', img)[1].tobytes()
     cam_2_bytes = cv2.imencode('.png', img)[1].tobytes()
     cam_3_bytes = cv2.imencode('.png', img)[1].tobytes()
@@ -106,7 +106,7 @@ def Ev_Loop2(window2,window1,cam_port1,cam_port3,stream1,stream3):
                 ret1,frame1=cap1.read()
                 ret3,frame3=cap3.read()
 
-                while cap1.isOpened() or cap3.isOpened:
+                while cap1.isOpened() or cap3.isOpened():
                     event2,val2 = window2.read(timeout=20)
                     if not ret1 and ret3:
                         print("Can't receive frame (stream end?). Exiting ...")
@@ -117,9 +117,8 @@ def Ev_Loop2(window2,window1,cam_port1,cam_port3,stream1,stream3):
                     H, W, Ch = cropped_img1.shape
                     persp_img1 = cv2.warpPerspective(cropped_img1,t1,(W,H + 100))
                     
-                    H, W, Ch = cropped_img1.shape
-                    persp_img3 = cv2.warpPerspective(cropped_img3,t3,(W,H + 100))
-
+                    H, W, Ch = cropped_img3.shape
+                    persp_img3 = cv2.warpPerspective(cropped_img3, t3, (W, H + 100))
                     stream1.append(persp_img1)
                     stream3.append(persp_img3)
                     disp1 = cv2.resize(persp_img1,(300,610), interpolation = cv2.INTER_AREA)
@@ -136,11 +135,10 @@ def Ev_Loop2(window2,window1,cam_port1,cam_port3,stream1,stream3):
                  
                     if event2 is None or event2 == 'End':
                         cap1.release()
-                        result_img, hits = bhcutils.hit_detector(stream)
+                        result_img, hits = bhcutils.hit_detector(stream1)
                         cam_1_bytes = cv2.imencode('.png', result_img)[1].tobytes()
-                        window2.FindElement('_IMAGE1_').update(data = cam_1_bytes)
+                        window2.FindElement('_IMAGE1_').update(data=cam_1_bytes)
                         window2_active = True
-                        
                         #window2.close()
                         break
             if event2 is None or event2 == 'End':

@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# IDE / editors
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Model files (large binary – distribute separately)
+*.model
+*.h5
+*.pb
+
+# Video & image inputs (data files – not tracked in repo)
+inputs/
+outputs/
+*.mp4
+*.avi
+*.npy
+
+# Logs
+*.log

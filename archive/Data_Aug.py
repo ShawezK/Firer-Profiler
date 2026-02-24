@@ -22,8 +22,10 @@ datagen = ImageDataGenerator(featurewise_center = True,featurewise_std_normaliza
 
 # configure batch size and retrieve one batch of images
 
-save_train_aug = os.mkdir(os.path.join(train_dir,'aug_images'))
-save_test_aug = os.mkdir(os.path.join(test_dir,'aug_images'))
+save_train_aug = os.path.join(train_dir, 'aug_images')
+save_test_aug = os.path.join(test_dir, 'aug_images')
+os.mkdir(save_train_aug)
+os.mkdir(save_test_aug)
 
 train_it = datagen.flow_from_directory(train_dir,batch_size=64,target_size = (20,20),save_to_dir=save_train_aug, save_prefix='aug', save_format='jpg',class_mode='binary')
 train_it.next()
